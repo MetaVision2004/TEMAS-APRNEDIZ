@@ -1,0 +1,91 @@
+<header class="page-header">
+  <div>
+    <span class="eyebrow">#aprendiz</span>
+    <h1>Aprendices</h1>
+    <p class="subtitle">Cada aprendiz tiene su propia lista de temas.</p>
+  </div>
+  <button
+    type="button"
+    class="refresh-btn"
+    (click)="refrescar()"
+    [disabled]="refrescando()"
+    title="Refrescar lista"
+  >
+    <span [class.spin]="refrescando()">↻</span>
+  </button>
+</header>
+
+<div class="stats-row">
+  <div class="stat-card">
+    <span class="stat-label">Total aprendices</span>
+    <span class="stat-value">{{ aprendices().length }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Total temas</span>
+    <span class="stat-value">{{ totalTemas() }}</span>
+  </div>
+</div>
+
+<form class="create-form" (ngSubmit)="crear()">
+  <input
+    type="text"
+    name="nombreNuevo"
+    [(ngModel)]="nombreNuevo"
+    placeholder="Nombre del aprendiz, p. ej. Camila Ruiz"
+    maxlength="255"
+    [disabled]="guardando()"
+  />
+  <button type="submit" class="btn btn--aprendiz" [disabled]="guardando() || !nombreNuevo.trim()">
+    {{ guardando() ? 'Guardando…' : '+ Agregar aprendiz' }}
+  </button>
+</form>
+
+<div class="search-row">
+  <span class="search-icon">⌕</span>
+  <input
+    type="text"
+    class="search-input"
+    [ngModel]="busqueda()"
+    (ngModelChange)="busqueda.set($event)"
+    placeholder="Buscar aprendiz por nombre…"
+  />
+</div>
+
+@if (error()) {
+  <p class="error-banner">{{ error() }}</p>
+}
+
+@if (cargando()) {
+  <p class="muted">Cargando aprendices…</p>
+} @else if (aprendicesFiltrados().length === 0) {
+  <div class="empty-state">
+    <p>{{ busqueda() ? 'Ningún aprendiz coincide con tu búsqueda.' : 'Todavía no hay aprendices. Agrega el primero arriba.' }}</p>
+  </div>
+} @else {
+  <div class="grid">
+    @for (a of aprendicesFiltrados(); track a.id) {
+      <a class="card" [routerLink]="['/aprendices', a.id]">
+        <div class="card-top">
+          <span class="card-name">{{ a.nombre }}</span>
+          <button
+            class="icon-btn"
+            type="button"
+            title="Eliminar aprendiz"
+            (click)="pedirEliminar(a, $event)"
+          >
+            ✕
+          </button>
+        </div>
+        <span class="card-count">{{ a.temas?.length ?? 0 }} tema(s)</span>
+      </a>
+    }
+  </div>
+}
+
+<app-confirm-dialog
+  [open]="aprendizPendienteEliminar() !== null"
+  title="Eliminar aprendiz"
+  [message]="'¿Estás seguro de que deseas eliminar a \'' + (aprendizPendienteEliminar()?.nombre ?? '') + '\' y todos sus temas?'"
+  (cancelled)="cancelarEliminar()"
+  (confirmed)="confirmarEliminar()"
+></app-confirm-dialog>

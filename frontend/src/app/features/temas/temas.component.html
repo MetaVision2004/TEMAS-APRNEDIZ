@@ -1,0 +1,124 @@
+<header class="page-header">
+  <div>
+    <span class="eyebrow">#temas</span>
+    <h1>Todos los temas</h1>
+    <p class="subtitle">Vista global de los temas de todos los aprendices.</p>
+  </div>
+  <button
+    type="button"
+    class="refresh-btn"
+    (click)="refrescar()"
+    [disabled]="refrescando()"
+    title="Refrescar lista"
+  >
+    <span [class.spin]="refrescando()">↻</span>
+  </button>
+</header>
+
+<div class="stats-row">
+  <div class="stat-card">
+    <span class="stat-label">Total temas</span>
+    <span class="stat-value">{{ temas().length }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Último agregado</span>
+    <span class="stat-value stat-value--text">{{ ultimoAgregado() }}</span>
+  </div>
+</div>
+
+<form class="create-form" (ngSubmit)="crear()">
+  <input
+    type="text"
+    name="nombreNuevo"
+    [(ngModel)]="nombreNuevo"
+    placeholder="Nombre del tema, p. ej. API Rest"
+    maxlength="255"
+    [disabled]="guardando()"
+  />
+  <select
+    name="aprendizSeleccionado"
+    [(ngModel)]="aprendizSeleccionado"
+    [disabled]="guardando() || aprendices().length === 0"
+  >
+    <option value="" disabled selected>Aprendiz…</option>
+    @for (a of aprendices(); track a.id) {
+      <option [value]="a.id">{{ a.nombre }}</option>
+    }
+  </select>
+  <select
+    name="categoriaSeleccionada"
+    [(ngModel)]="categoriaSeleccionada"
+    [disabled]="guardando()"
+  >
+    <option value="">Sin categoría</option>
+    @for (c of categorias(); track c.id) {
+      <option [value]="c.id">{{ c.nombre }}</option>
+    }
+  </select>
+  <button
+    type="submit"
+    class="btn btn--temas"
+    [disabled]="guardando() || !nombreNuevo.trim() || !aprendizSeleccionado"
+  >
+    {{ guardando() ? 'Guardando…' : '+ Agregar tema' }}
+  </button>
+</form>
+
+<div class="search-row">
+  <span class="search-icon">⌕</span>
+  <input
+    type="text"
+    class="search-input"
+    [ngModel]="busqueda()"
+    (ngModelChange)="busqueda.set($event)"
+    placeholder="Buscar tema por nombre…"
+  />
+</div>
+
+@if (aprendices().length === 0 && !cargando()) {
+  <p class="muted">
+    Necesitas crear al menos un <a routerLink="/aprendices">aprendiz</a> antes de poder agregar temas.
+  </p>
+}
+
+@if (error()) {
+  <p class="error-banner">{{ error() }}</p>
+}
+
+@if (cargando()) {
+  <p class="muted">Cargando temas…</p>
+} @else if (temasFiltrados().length === 0) {
+  <div class="empty-state">
+    <p>{{ busqueda() ? 'Ningún tema coincide con tu búsqueda.' : 'Todavía no hay temas registrados.' }}</p>
+  </div>
+} @else {
+  <div class="list">
+    @for (t of temasFiltrados(); track t.id) {
+      <div class="list-item">
+        <div class="list-item-left">
+          @if (t.categoria) {
+            <span class="tema-cat-dot" [style.background]="t.categoria.color" [title]="t.categoria.nombre"></span>
+          }
+          <span class="list-item-name">{{ t.nombre }}</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="badge">{{ t.aprendiz?.nombre ?? '—' }}</span>
+          @if (t.categoria) {
+            <span class="cat-badge" [style.border-color]="t.categoria.color" [style.color]="t.categoria.color">{{ t.categoria.nombre }}</span>
+          }
+          <button class="icon-btn" type="button" title="Eliminar tema" (click)="pedirEliminar(t)">
+            ✕
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+}
+
+<app-confirm-dialog
+  [open]="temaPendienteEliminar() !== null"
+  title="Eliminar tema"
+  [message]="'¿Estás seguro de que deseas eliminar el tema \'' + (temaPendienteEliminar()?.nombre ?? '') + '\'?'"
+  (cancelled)="cancelarEliminar()"
+  (confirmed)="confirmarEliminar()"
+></app-confirm-dialog>

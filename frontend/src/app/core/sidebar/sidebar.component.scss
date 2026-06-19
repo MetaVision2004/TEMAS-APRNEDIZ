@@ -1,0 +1,107 @@
+.sidebar {
+  width: 232px;
+  flex-shrink: 0;
+  height: 100vh;
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 24px 16px;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 0 8px 28px;
+  font-family: var(--font-display);
+}
+
+.brand-mark {
+  color: var(--accent-temas);
+  font-size: 18px;
+}
+
+.brand-name {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.brand-dot {
+  color: var(--accent-aprendiz);
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 15px;
+  border-left: 2px solid transparent;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.nav-tag {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--text-faint);
+  transition: color 120ms ease;
+}
+
+.nav-item:hover {
+  background: var(--panel-raised);
+  color: var(--text);
+}
+
+.nav-item--temas.is-active {
+  background: var(--accent-temas-dim);
+  color: var(--accent-temas);
+  border-left-color: var(--accent-temas);
+}
+
+.nav-item--temas.is-active .nav-tag {
+  color: var(--accent-temas);
+}
+
+.nav-item--aprendiz.is-active {
+  background: var(--accent-aprendiz-dim);
+  color: var(--accent-aprendiz);
+  border-left-color: var(--accent-aprendiz);
+}
+
+.nav-item--aprendiz.is-active .nav-tag {
+  color: var(--accent-aprendiz);
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 8px 4px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.footer-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.footer-value {
+  font-size: 12px;
+  color: var(--text-muted);
+}

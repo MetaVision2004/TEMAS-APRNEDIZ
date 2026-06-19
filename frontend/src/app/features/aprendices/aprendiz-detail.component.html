@@ -1,0 +1,61 @@
+<a class="back-link" routerLink="/aprendices">← Volver a aprendices</a>
+
+@if (cargando()) {
+  <p class="muted">Cargando…</p>
+} @else if (aprendiz()) {
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">#aprendiz</span>
+      <h1>{{ aprendiz()!.nombre }}</h1>
+      <p class="subtitle">{{ temas().length }} tema(s) asignado(s)</p>
+    </div>
+  </header>
+
+  <form class="detail-form create-form" (ngSubmit)="agregarTema()">
+    <input
+      type="text"
+      name="nombreNuevoTema"
+      [(ngModel)]="nombreNuevoTema"
+      placeholder="Nuevo tema para este aprendiz"
+      maxlength="255"
+      [disabled]="guardando()"
+    />
+    <button type="submit" class="btn btn--temas" [disabled]="guardando() || !nombreNuevoTema.trim()">
+      {{ guardando() ? 'Guardando…' : '+ Agregar tema' }}
+    </button>
+  </form>
+
+  @if (error()) {
+    <p class="error-banner">{{ error() }}</p>
+  }
+
+  @if (temas().length === 0) {
+    <div class="empty-state">
+      <p>Este aprendiz no tiene temas todavía.</p>
+    </div>
+  } @else {
+    <div class="list">
+      @for (t of temas(); track t.id) {
+        <div class="list-item">
+          <span class="list-item-name">{{ t.nombre }}</span>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span class="list-item-meta">{{ t.creadoEn | date: 'd MMM, HH:mm' }}</span>
+            <button class="icon-btn" type="button" title="Eliminar tema" (click)="pedirEliminarTema(t)">
+              ✕
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+} @else {
+  <p class="error-banner">{{ error() }}</p>
+}
+
+<app-confirm-dialog
+  [open]="temaPendienteEliminar() !== null"
+  title="Eliminar tema"
+  [message]="'¿Estás seguro de que deseas eliminar el tema \'' + (temaPendienteEliminar()?.nombre ?? '') + '\'?'"
+  (cancelled)="cancelarEliminarTema()"
+  (confirmed)="confirmarEliminarTema()"
+></app-confirm-dialog>
